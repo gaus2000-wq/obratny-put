@@ -229,6 +229,7 @@ fun ObratnyPutScreen() {
                     fontSize = 18.sp,
                     color = textColor
                 )
-         }
+              }
+           }
         }
        
