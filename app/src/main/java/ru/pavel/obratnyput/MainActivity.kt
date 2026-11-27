@@ -259,8 +259,7 @@ fun ObratnyPutScreen() {
                 )
             }
         }
-
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = { if (currentLocation != null) showConfirmDialog = true },
                 enabled = currentLocation != null,
@@ -289,8 +288,7 @@ fun ObratnyPutScreen() {
             }
         }
     }
-
-    if (showConfirmDialog) {
+    if (showConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
             title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },
