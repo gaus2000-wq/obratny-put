@@ -198,8 +198,6 @@ fun ObratnyPutScreen() {
     val textColor = if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111111)
     val arrowColor = if (isDarkTheme) Color(0xFFFFD600) else Color(0xFFD32F2F)
 
-    }
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -211,6 +209,10 @@ fun ObratnyPutScreen() {
                 color = textColor.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center
             )
+          }
+       }
+
+
 
             Spacer(modifier = Modifier.height(24.dp))
 
