@@ -198,38 +198,138 @@ fun ObratnyPutScreen() {
     val textColor = if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111111)
     val arrowColor = if (isDarkTheme) Color(0xFFFFD600) else Color(0xFFD32F2F)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(bgColor)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        // Верхняя панель: заголовок и переключатель «День / Ночь»
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = "Обратный путь",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = textColor
+                text = statusText,
+                fontSize = 16.sp,
+                color = textColor.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center
             )
-            OutlinedButton(
-                onClick = {
-                    isDarkTheme = !isDarkTheme
-                    prefs.edit().putBoolean("dark_theme", isDarkTheme).apply()
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (isReturning && hasSavedPoint && currentLocation != null) {
+                Canvas(modifier = Modifier.size(220.dp)) {
+                    rotate(degrees = arrowAngle) {
+                        val path = Path().apply {
+                            moveTo(size.width / 2f, 0f)
+                            lineTo(size.width * 0.85f, size.height * 0.85f)
+                            lineTo(size.width / 2f, size.height * 0.65f)
+                            lineTo(size.width * 0.15f, size.height * 0.85f)
+                            close()
+                        }
+                        drawPath(path = path, color = arrowColor)
+                    }
                 }
-            ) {
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                val distanceLabel = when {
+                    distanceMeters < 10f -> "Вы на месте!"
+                    distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"
+                    else -> String.format("%.2f км", distanceMeters / 1000f)
+                }
                 Text(
-                    text = if (isDarkTheme) "☀ День" else "🌙 Ночь",
-                    fontSize = 18.sp,
+                    text = distanceLabel,
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     color = textColor
                 )
-              }
-           }
+            } else {
+                Text(
+                    text = if (hasSavedPoint)
+                        "Точка возврата сохранена.\nНажмите «В обратный путь»,\nкогда соберётесь домой."
+                    else
+                        "Встаньте в начальной точке\nи нажмите «Вернуться сюда».",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 30.sp
+                )
+            }
         }
-       
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = {
+                    if (currentLocation != null) {
+                        showConfirmDialog = true
+                    }
+                },
+                enabled = currentLocation != null,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(76.dp)
+            ) {
+                Text(
+                    text = "ВЕРНУТЬСЯ СЮДА",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = { isReturning = !isReturning },
+                enabled = hasSavedPoint,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(76.dp)
+            ) {
+                Text(
+                    text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
+    }
+
+    if (showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmDialog = false },
+            title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    text = if (hasSavedPoint)
+                        "Предыдущая сохранённая точка будет заменена на ваше текущее местоположение."
+                    else
+                        "Запомнить это место как точку, куда нужно вернуться?",
+                    fontSize = 18.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        saveCurrentPoint()
+                        showConfirmDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
+                ) {
+                    Text("Да, записать", fontSize = 18.sp)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showConfirmDialog = false }) {
+                    Text("Отмена", fontSize = 18.sp)
+                }
+            }
+        )
+    }
+}
