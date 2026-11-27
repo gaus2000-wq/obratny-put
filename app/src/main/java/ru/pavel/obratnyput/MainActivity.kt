@@ -128,7 +128,7 @@ DisposableEffect(hasLocationPermission) {
                 }
                 if (SensorManager.getRotationMatrix(rotationMatrix, null, gravity, geomagnetic)) {
                     SensorManager.getOrientation(rotationMatrix, orientation)
-                    val degrees = Math.toDegrees(orientation.toDouble()).toFloat()
+                    val degrees = Math.toDegrees(orientation[0].toDouble()).toFloat()
                     phoneAzimuth = (degrees + 360f) % 360f
                 }
             }
