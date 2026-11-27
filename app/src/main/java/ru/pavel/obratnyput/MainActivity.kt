@@ -80,7 +80,6 @@ fun ObratnyPutScreen() {
             )
         }
     }
-
     DisposableEffect(hasLocationPermission) {
         val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val listener = object : LocationListener {
@@ -139,7 +138,6 @@ fun ObratnyPutScreen() {
         sensorManager.registerListener(sensorListener, magnetometer, SensorManager.SENSOR_DELAY_UI)
         onDispose { sensorManager.unregisterListener(sensorListener) }
     }
-
     fun saveCurrentPoint() {
         val loc = currentLocation ?: return
         savedLat = loc.latitude
@@ -213,7 +211,6 @@ fun ObratnyPutScreen() {
                 )
             }
         }
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -225,9 +222,7 @@ fun ObratnyPutScreen() {
                 color = textColor.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center
             )
-
             Spacer(modifier = Modifier.height(24.dp))
-
             if (isReturning && hasSavedPoint && currentLocation != null) {
                 Canvas(modifier = Modifier.size(220.dp)) {
                     rotate(degrees = arrowAngle) {
@@ -236,11 +231,79 @@ fun ObratnyPutScreen() {
                             lineTo(size.width * 0.85f, size.height * 0.85f)
                             lineTo(size.width / 2f, size.height * 0.65f)
                             lineTo(size.width * 0.15f, size.height * 0.85f)
+                            close()
+                        }
+                        drawPath(path = path, color = arrowColor)
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                val distanceLabel = when {
+                    distanceMeters < 10f -> "Вы на месте!"
+                    distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"
+                    else -> String.format("%.2f км", distanceMeters / 1000f)
+                }
+                Text(
+                    text = distanceLabel,
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = textColor
+                )
+            } else {
+                Text(
+                    text = if (hasSavedPoint) "Точка возврата сохранена.\nНажмите «В обратный путь»." else "Встаньте в начальной точке\nи нажмите «Вернуться сюда».",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 30.sp
+                )
+            }
+        }
 
-close()}drawPath(path = path, color = arrowColor)}}
-Spacer(modifier = Modifier.height(24.dp))
-val distanceLabel = when {distanceMeters < 10f -> "Вы на месте!"distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"else -> String.format("%.2f км", distanceMeters / 1000f)}Text(text = distanceLabel,fontSize = 48.sp,fontWeight = FontWeight.ExtraBold,color = textColor)} else {Text(text = if (hasSavedPoint)"Точка возврата сохранена.\nНажмите «В обратный путь»,\nкогда соберётесь домой."else"Встаньте в начальной точке\nи нажмите «Вернуться сюда».",fontSize = 22.sp,fontWeight = FontWeight.Medium,color = textColor,textAlign = TextAlign.Center,lineHeight = 30.sp)}}
-Column(modifier = Modifier.fillMaxWidth()) {Button(onClick = {if (currentLocation != null) {showConfirmDialog = true}},enabled = currentLocation != null,shape = RoundedCornerShape(16.dp),colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),modifier = Modifier.fillMaxWidth().height(76.dp)) {Text(text = "ВЕРНУТЬСЯ СЮДА",fontSize = 22.sp,fontWeight = FontWeight.Bold,color = Color.White)}
-Spacer(modifier = Modifier.height(16.dp))
-Button(onClick = { isReturning = !isReturning },enabled = hasSavedPoint,shape = RoundedCornerShape(16.dp),colors = ButtonDefaults.buttonColors(containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)),modifier = Modifier.fillMaxWidth().height(76.dp)) {Text(text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",fontSize = 22.sp,fontWeight = FontWeight.Bold,color = Color.White)}}}
-if (showConfirmDialog) {AlertDialog(onDismissRequest = { showConfirmDialog = false },title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },text = {Text(text = if (hasSavedPoint)"Предыдущая сохранённая точка будет заменена на ваше текущее местоположение."else"Запомнить это место как точку, куда нужно вернуться?",fontSize = 18.sp)},confirmButton = {Button(onClick = {saveCurrentPoint()showConfirmDialog = false},colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))) {Text("Да, записать", fontSize = 18.sp)}},dismissButton = {OutlinedButton(onClick = { showConfirmDialog = false }) {Text("Отмена", fontSize = 18.sp)}})}}
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { if (currentLocation != null) showConfirmDialog = true },
+                enabled = currentLocation != null,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
+                modifier = Modifier.fillMaxWidth().height(76.dp)
+            ) {
+                Text(text = "ВЕРНУТЬСЯ СЮДА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = { isReturning = !isReturning },
+                enabled = hasSavedPoint,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
+                ),
+                modifier = Modifier.fillMaxWidth().height(76.dp)
+            ) {
+                Text(
+                    text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
+    }
+
+    if (showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmDialog = false },
+            title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },
+            text = { Text("Запомнить текущее местоположение как точку возврата?", fontSize = 18.sp) },
+            confirmButton = {
+                Button(
+                    onClick = { saveCurrentPoint(); showConfirmDialog = false },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
+                ) { Text("Да, записать", fontSize = 18.sp) }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showConfirmDialog = false }) { Text("Отмена", fontSize = 18.sp) }
+            }
+        )
+    }
+}
