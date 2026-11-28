@@ -260,35 +260,37 @@ Column(
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = { if (currentLocation != null) showConfirmDialog = true },
-                enabled = currentLocation != null,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
-                modifier = Modifier.fillMaxWidth().height(76.dp)
-            ) {
-                Text(text = "ВЕРНУТЬСЯ СЮДА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = { isReturning = !isReturning },
-                enabled = hasSavedPoint,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
-                ),
-                modifier = Modifier.fillMaxWidth().height(76.dp)
-            ) {
-                Text(
-                    text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
+       Column(modifier = Modifier.fillMaxWidth()) {
+    if (!isReturning) {
+        Button(
+            onClick = { if (currentLocation != null) showConfirmDialog = true },
+            enabled = currentLocation != null,
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
+            modifier = Modifier.fillMaxWidth().height(76.dp)
+        ) {
+            Text(text = "ВЕРНУТЬСЯ СЮДА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
+        Spacer(modifier = Modifier.height(16.dp))
     }
+
+    Button(
+        onClick = { isReturning = !isReturning },
+        enabled = hasSavedPoint,
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
+        ),
+        modifier = Modifier.fillMaxWidth().height(76.dp)
+    ) {
+        Text(
+            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
+    }
+}
 
     if (showConfirmDialog) {
         AlertDialog(
