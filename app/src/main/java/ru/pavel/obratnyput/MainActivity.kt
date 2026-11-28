@@ -272,7 +272,8 @@ Column(
             Text(text = "ВЕРНУТЬСЯ СЮДА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
         Spacer(modifier = Modifier.height(16.dp))
-    }
+      }
+	
 
     Button(
         onClick = { isReturning = !isReturning },
