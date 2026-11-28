@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:allowBackup="true"
         android:label="Obratny Put"
         android:supportsRtl="true"
