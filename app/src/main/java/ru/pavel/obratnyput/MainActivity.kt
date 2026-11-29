@@ -88,7 +88,7 @@ DisposableEffect(hasLocationPermission) {
                 statusText = "Спутники пойманы (точность ±${location.accuracy.roundToInt()} м)"
             }
             override fun onProviderDisabled(provider: String) {
-                statusText = "Включите геолокацию (GPS) в шторке телефона!"
+                statusText = "Включите геолокацию (GPS) в телефоне!"
             }
             override fun onProviderEnabled(provider: String) {
                 statusText = "Поиск спутников GPS..."
@@ -205,7 +205,7 @@ DisposableEffect(hasLocationPermission) {
                 }
             ) {
                 Text(
-                    text = if (isDarkTheme) "День" else "Ночь",
+                    text = if (isDarkTheme) "режим День" else "режим Ночь",
                     fontSize = 18.sp,
                     color = textColor
                 )
@@ -238,7 +238,7 @@ Column(
                 }
                 Spacer(modifier = Modifier.height(24.dp))
                 val distanceLabel = when {
-                    distanceMeters < 10f -> "Вы на месте!"
+                    distanceMeters < 10f -> "Вы на месте старта!"
                     distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"
                     else -> String.format("%.2f км", distanceMeters / 1000f)
                 }
@@ -250,7 +250,7 @@ Column(
                 )
             } else {
                 Text(
-                    text = if (hasSavedPoint) "Точка возврата сохранена.\nНажмите «В обратный путь»." else "Встаньте в начальной точке\nи нажмите «Вернуться сюда».",
+                    text = if (hasSavedPoint) "Точка старта сохранена.\nНажмите «К точке старта»." else "Встаньте в начальной точке\nи нажмите «Точка старта».",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     color = textColor,
@@ -269,7 +269,7 @@ Column(
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
             modifier = Modifier.fillMaxWidth().height(76.dp)
         ) {
-            Text(text = "ВЕРНУТЬСЯ СЮДА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(text = "ВЕРНУТЬСЯ К СТАРТУ", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
         Spacer(modifier = Modifier.height(16.dp))
       }
@@ -285,12 +285,21 @@ Column(
         modifier = Modifier.fillMaxWidth().height(76.dp)
     ) {
         Text(
-            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "В ОБРАТНЫЙ ПУТЬ",
+            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "ОБРАТНО К ТОЧКЕ СТАРТА",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
     }
+
+	Spacer(modifier = Modifier.height(12.dp))
+    Text(
+        text = "Разработчик: \"Просто Паша\"",
+        fontSize = 13.sp,
+        color = Color.Gray,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
     if (showConfirmDialog) {
