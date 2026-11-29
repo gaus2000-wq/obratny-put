@@ -312,10 +312,10 @@ Column(
   }
 		Spacer(modifier = Modifier.height(12.dp))
    Text(
-        text = "Разработчик: \"Просто Паша\"",
-        fontSize = 13.sp,
-        color = Color.Gray,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
+           text = "Разработчик: \"Просто Паша\"",
+           fontSize = 13.sp,
+           color = Color.Gray,
+           textAlign = TextAlign.Center,
+           modifier = Modifier.fillMaxWidth()
+       )
 }
