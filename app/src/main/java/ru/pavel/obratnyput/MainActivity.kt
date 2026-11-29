@@ -291,15 +291,6 @@ Column(
             color = Color.White
         )
     }
-
-	Spacer(modifier = Modifier.height(12.dp))
-    Text(
-        text = "Разработчик: \"Просто Паша\"",
-        fontSize = 13.sp,
-        color = Color.Gray,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
 }
 
     if (showConfirmDialog) {
@@ -319,4 +310,12 @@ Column(
         )
     }
   }
+		Spacer(modifier = Modifier.height(12.dp))
+    Text(
+        text = "Разработчик: \"Просто Паша\"",
+        fontSize = 13.sp,
+        color = Color.Gray,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
