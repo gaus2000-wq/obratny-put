@@ -311,7 +311,7 @@ Column(
     }
   }
 		Spacer(modifier = Modifier.height(12.dp))
-    Text(
+   Text(
         text = "Разработчик: \"Просто Паша\"",
         fontSize = 13.sp,
         color = Color.Gray,
