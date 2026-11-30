@@ -238,7 +238,7 @@ Column(
                 }
                 Spacer(modifier = Modifier.height(24.dp))
                 val distanceLabel = when {
-                    distanceMeters < 10f -> "Вы на месте старта!"
+                    distanceMeters < 10f -> "Вы вернулись к началу пути!"
                     distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"
                     else -> String.format("%.2f км", distanceMeters / 1000f)
                 }
@@ -250,7 +250,7 @@ Column(
                 )
             } else {
                 Text(
-                    text = if (hasSavedPoint) "Точка старта сохранена.\nЧтобы вернуться нажмите «Обратно точке старта»." else "Встаньте в начальной точке\nи нажмите «Точка старта».",
+                    text = if (hasSavedPoint) "Точка старта сохранена.\nЧтобы вернуться нажмите «Обратно к началу пути»." else "Встаньте в начальной точке\nи нажмите «Начало пути».",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     color = textColor,
@@ -285,7 +285,7 @@ Column(
         modifier = Modifier.fillMaxWidth().height(76.dp)
     ) {
         Text(
-            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "ОБРАТНО К ТОЧКЕ СТАРТА",
+            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "ОБРАТНО К НАЧАЛУ ПУТИ",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
@@ -305,7 +305,7 @@ Column(
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
             title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },
-            text = { Text("Запомнить текущее местоположение как точку возврата?", fontSize = 18.sp) },
+            text = { Text("Запомнить текущее местоположение как начало пути?", fontSize = 18.sp) },
             confirmButton = {
                 Button(
                     onClick = { saveCurrentPoint(); showConfirmDialog = false },
