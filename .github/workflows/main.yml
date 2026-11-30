@@ -29,5 +29,5 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ObratnyPut-v1.0
-          path: ObratnyPut-v1.0.apk
+          name: ObratnyPut-v1.1
+          path: ObratnyPut-v1.1.apk
