@@ -1,4 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Обратный путь</string>
+    <string name="app_name">Way Back</string>
+    <string name="status_searching">Searching for GPS satellites...</string>
+    <string name="status_locked">Satellites locked (accuracy ±%1$d m)</string>
+    <string name="status_gps_disabled">Please enable GPS location on your phone!</string>
+    <string name="status_no_permission">No permission to access GPS</string>
+
+    <string name="mode_day">Day mode</string>
+    <string name="mode_night">Night mode</string>
+
+    <string name="arrived_message">You have returned to the starting point!</string>
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_km">%1$.2f km</string>
+
+    <string name="hint_saved">Starting point saved.\nTo return, press \"WAY BACK TO START\".</string>
+    <string name="hint_empty">Stand at the starting point\nand press \"START POINT\".</string>
+
+    <string name="btn_start_point">START POINT</string>
+    <string name="btn_stop_navigation">STOP NAVIGATION</string>
+    <string name="btn_way_back">WAY BACK TO START</string>
+
+    <string name="developer_credit">Developer: \"Prosto Pasha\"</string>
+
+    <string name="dialog_title">Save return point?</string>
+    <string name="dialog_text">Remember your current location as the starting point?</string>
+    <string name="dialog_confirm">Yes, save</string>
+    <string name="dialog_cancel">Cancel</string>
 </resources>
