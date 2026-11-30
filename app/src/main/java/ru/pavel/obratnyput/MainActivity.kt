@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,7 @@ fun ObratnyPutScreen() {
     val hasSavedPoint = savedLat != null && savedLon != null
 
     var currentLocation by remember { mutableStateOf<Location?>(null) }
-    var statusText by remember { mutableStateOf("Поиск спутников GPS...") }
+    var statusText by remember { mutableStateOf(context.getString(R.string.status_searching)) }
 
     var isReturning by remember { mutableStateOf(false) }
     var showConfirmDialog by remember { mutableStateOf(false) }
@@ -80,18 +81,19 @@ fun ObratnyPutScreen() {
             )
         }
     }
-DisposableEffect(hasLocationPermission) {
+
+    DisposableEffect(hasLocationPermission) {
         val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
                 currentLocation = location
-                statusText = "Спутники пойманы (точность ±${location.accuracy.roundToInt()} м)"
+                statusText = context.getString(R.string.status_locked, location.accuracy.roundToInt())
             }
             override fun onProviderDisabled(provider: String) {
-                statusText = "Включите геолокацию (GPS) в телефоне!"
+                statusText = context.getString(R.string.status_gps_disabled)
             }
             override fun onProviderEnabled(provider: String) {
-                statusText = "Поиск спутников GPS..."
+                statusText = context.getString(R.string.status_searching)
             }
         }
         if (hasLocationPermission) {
@@ -104,11 +106,10 @@ DisposableEffect(hasLocationPermission) {
                 }
             } catch (_: SecurityException) { }
         } else {
-            statusText = "Нет разрешения на доступ к GPS"
+            statusText = context.getString(R.string.status_no_permission)
         }
         onDispose { locationManager.removeUpdates(listener) }
     }
-
     DisposableEffect(Unit) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -138,7 +139,8 @@ DisposableEffect(hasLocationPermission) {
         sensorManager.registerListener(sensorListener, magnetometer, SensorManager.SENSOR_DELAY_UI)
         onDispose { sensorManager.unregisterListener(sensorListener) }
     }
- fun saveCurrentPoint() {
+
+    fun saveCurrentPoint() {
         val loc = currentLocation ?: return
         savedLat = loc.latitude
         savedLon = loc.longitude
@@ -193,7 +195,7 @@ DisposableEffect(hasLocationPermission) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Обратный путь",
+                text = stringResource(R.string.app_name),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = textColor
@@ -205,13 +207,13 @@ DisposableEffect(hasLocationPermission) {
                 }
             ) {
                 Text(
-                    text = if (isDarkTheme) "режим День" else "режим Ночь",
+                    text = if (isDarkTheme) stringResource(R.string.mode_day) else stringResource(R.string.mode_night),
                     fontSize = 18.sp,
                     color = textColor
                 )
             }
         }
-Column(
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f)
@@ -238,19 +240,20 @@ Column(
                 }
                 Spacer(modifier = Modifier.height(24.dp))
                 val distanceLabel = when {
-                    distanceMeters < 10f -> "Вы вернулись к началу пути!"
-                    distanceMeters < 1000f -> "${distanceMeters.roundToInt()} м"
-                    else -> String.format("%.2f км", distanceMeters / 1000f)
+                    distanceMeters < 10f -> stringResource(R.string.arrived_message)
+                    distanceMeters < 1000f -> stringResource(R.string.distance_meters, distanceMeters.roundToInt())
+                    else -> stringResource(R.string.distance_km, distanceMeters / 1000f)
                 }
                 Text(
                     text = distanceLabel,
                     fontSize = 48.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = textColor
+                    color = textColor,
+                    textAlign = TextAlign.Center
                 )
             } else {
                 Text(
-                    text = if (hasSavedPoint) "Точка начала пути сохранена.\nЧтобы вернуться нажмите «Обратно к началу пути»." else "Встаньте в начальной точке\nи нажмите «Начало пути».",
+                    text = if (hasSavedPoint) stringResource(R.string.hint_saved) else stringResource(R.string.hint_empty),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     color = textColor,
@@ -260,62 +263,61 @@ Column(
             }
         }
 
-       Column(modifier = Modifier.fillMaxWidth()) {
-    if (!isReturning) {
-        Button(
-            onClick = { if (currentLocation != null) showConfirmDialog = true },
-            enabled = currentLocation != null,
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
-            modifier = Modifier.fillMaxWidth().height(76.dp)
-        ) {
-            Text(text = "НАЧАЛО ПУТИ", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-      }
-	
-
-    Button(
-        onClick = { isReturning = !isReturning },
-        enabled = hasSavedPoint,
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
-        ),
-        modifier = Modifier.fillMaxWidth().height(76.dp)
-    ) {
-        Text(
-            text = if (isReturning) "ОСТАНОВИТЬ ВЕДЕНИЕ" else "ОБРАТНО К НАЧАЛУ ПУТИ",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
-    }
-			Spacer(modifier = Modifier.height(12.dp))
-       Text(
-           text = "Разработчик: \"Просто Паша\"",
-           fontSize = 13.sp,
-           color = Color.Gray,
-           textAlign = TextAlign.Center,
-           modifier = Modifier.fillMaxWidth()
-           )
-}
-
-    if (showConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showConfirmDialog = false },
-            title = { Text("Записать точку возврата?", fontSize = 22.sp, fontWeight = FontWeight.Bold) },
-            text = { Text("Запомнить текущее местоположение как начало пути?", fontSize = 18.sp) },
-            confirmButton = {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (!isReturning) {
                 Button(
-                    onClick = { saveCurrentPoint(); showConfirmDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
-                ) { Text("Да, записать", fontSize = 18.sp) }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { showConfirmDialog = false }) { Text("Отмена", fontSize = 18.sp) }
+                    onClick = { if (currentLocation != null) showConfirmDialog = true },
+                    enabled = currentLocation != null,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
+                    modifier = Modifier.fillMaxWidth().height(76.dp)
+                ) {
+                    Text(text = stringResource(R.string.btn_start_point), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-        )
+
+            Button(
+                onClick = { isReturning = !isReturning },
+                enabled = hasSavedPoint,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
+                ),
+                modifier = Modifier.fillMaxWidth().height(76.dp)
+            ) {
+                Text(
+                    text = if (isReturning) stringResource(R.string.btn_stop_navigation) else stringResource(R.string.btn_way_back),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.developer_credit),
+                fontSize = 13.sp,
+                color = Color.Gray,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        if (showConfirmDialog) {
+            AlertDialog(
+                onDismissRequest = { showConfirmDialog = false },
+                title = { Text(stringResource(R.string.dialog_title), fontSize = 22.sp, fontWeight = FontWeight.Bold) },
+                text = { Text(stringResource(R.string.dialog_text), fontSize = 18.sp) },
+                confirmButton = {
+                    Button(
+                        onClick = { saveCurrentPoint(); showConfirmDialog = false },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
+                    ) { Text(stringResource(R.string.dialog_confirm), fontSize = 18.sp) }
+                },
+                dismissButton = {
+                    OutlinedButton(onClick = { showConfirmDialog = false }) { Text(stringResource(R.string.dialog_cancel), fontSize = 18.sp) }
+                }
+            )
+        }
     }
-  }
 }
