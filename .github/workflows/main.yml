@@ -20,11 +20,8 @@ jobs:
       - name: Decode Keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/obratnyput-release.jks
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
       - name: Build Signed Release APK
-        run: ./gradlew assembleRelease
+        run: gradle assembleRelease
 
       - name: Rename Release APK
         run: cp app/build/outputs/apk/release/app-release.apk ObratnyPut-v1.0.apk
