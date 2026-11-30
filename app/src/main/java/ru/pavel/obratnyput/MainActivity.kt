@@ -250,7 +250,7 @@ Column(
                 )
             } else {
                 Text(
-                    text = if (hasSavedPoint) "Точка старта сохранена.\nЧтобы вернуться нажмите «Обратно к началу пути»." else "Встаньте в начальной точке\nи нажмите «Начало пути».",
+                    text = if (hasSavedPoint) "Точка начала пути сохранена.\nЧтобы вернуться нажмите «Обратно к началу пути»." else "Встаньте в начальной точке\nи нажмите «Начало пути».",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     color = textColor,
@@ -269,7 +269,7 @@ Column(
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
             modifier = Modifier.fillMaxWidth().height(76.dp)
         ) {
-            Text(text = "ТОЧКА СТАРТА", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(text = "НАЧАЛО ПУТИ", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
         Spacer(modifier = Modifier.height(16.dp))
       }
