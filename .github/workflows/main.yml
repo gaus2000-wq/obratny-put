@@ -20,6 +20,9 @@ jobs:
       - name: Decode Keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/obratnyput-release.jks
 
+      - name: Build Signed Release APK
+        run: gradle assembleRelease
+
       - name: Rename Release APK
         run: cp app/build/outputs/apk/release/app-release.apk ObratnyPut-v1.1.apk
 
@@ -28,4 +31,3 @@ jobs:
         with:
           name: ObratnyPut-v1.1
           path: ObratnyPut-v1.1.apk
-
