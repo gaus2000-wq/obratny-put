@@ -1,1 +1,36 @@
-{ "name": "Build Android APK", "on": { "push": { "branches": ["main"] }, "workflow_dispatch": {} }, "jobs": { "build": { "runs-on": "ubuntu-latest", "steps": [ { "name": "Checkout code", "uses": "actions/checkout@v4" }, { "name": "Set up JDK 17", "uses": "actions/setup-java@v4", "with": { "java-version": "17", "distribution": "temurin" } }, { "name": "Setup Gradle", "uses": "gradle/actions/setup-gradle@v3", "with": { "gradle-version": "8.7", "cache-disabled": true } }, { "name": "Fix XML namespaces", "run": "sed -i 's/ \\(name\\|label\\|exported\\|screenOrientation\\|allowBackup\\|supportsRtl\\|theme\\)=/ android:\\1=/g' app/src/main/AndroidManifest.xml && cat app/src/main/AndroidManifest.xml" }, { "name": "Set Android SDK path", "run": "echo \"sdk.dir=$ANDROID_HOME\" > local.properties" }, { "name": "Build Debug APK", "run": "gradle assembleDebug" }, { "name": "Upload APK", "uses": "actions/upload-artifact@v4", "with": { "name": "obratny-put-apk", "path": "app/build/outputs/apk/debug/app-debug.apk" } } ] } } }
+name: Build Release APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Generate Release Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore obratnyput-release.jks \
+            -keyalg RSA -keysize 2048 -validity 9125 \
+            -alias obratnyput \
+            -storepass pavel2026 -keypass pavel2026 \
+            -dname "CN=Prosto Pasha, O=Harino-Bor, C=RU"
+          base64 -w 0 obratnyput-release.jks > keystore_base64.txt
+
+      - name: Upload Keystore Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-release-key
+          path: |
+            obratnyput-release.jks
+            keystore_base64.txt
