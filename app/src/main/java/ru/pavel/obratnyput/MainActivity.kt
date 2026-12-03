@@ -110,7 +110,7 @@ fun ObratnyPutScreen() {
         }
         onDispose { locationManager.removeUpdates(listener) }
     }
-    DisposableEffect(Unit) {
+	DisposableEffect(Unit) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
@@ -180,16 +180,16 @@ fun ObratnyPutScreen() {
     val bgColor = if (isDarkTheme) Color(0xFF121212) else Color(0xFFF7F7F7)
     val textColor = if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111111)
     val arrowColor = if (isDarkTheme) Color(0xFFFFD600) else Color(0xFFD32F2F)
-}
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(bgColor)
-            .padding(20.dp),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
- Row(
+        Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -218,18 +218,18 @@ fun ObratnyPutScreen() {
                 )
             }
         }
-        Column(
+		Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f)
         ) {
             Text(
                 text = statusText,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 color = textColor.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             if (isReturning && hasSavedPoint && currentLocation != null) {
                 Canvas(modifier = Modifier.size(180.dp)) {
                     rotate(degrees = arrowAngle) {
@@ -258,9 +258,19 @@ fun ObratnyPutScreen() {
                     color = textColor,
                     textAlign = TextAlign.Center
                 )
+            } else {
+                Text(
+                    text = if (hasSavedPoint) stringResource(R.string.hint_saved) else stringResource(R.string.hint_empty),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 28.sp
+                )
             }
+        }
 
-       Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             if (!isReturning) {
                 Button(
                     onClick = { if (currentLocation != null) showConfirmDialog = true },
@@ -297,6 +307,15 @@ fun ObratnyPutScreen() {
                     textAlign = TextAlign.Center
                 )
             }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.developer_credit),
+                fontSize = 13.sp,
+                color = Color.Gray,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         if (showConfirmDialog) {
             AlertDialog(
@@ -315,6 +334,4 @@ fun ObratnyPutScreen() {
             )
         }
     }
- }
-}      
-
+}
