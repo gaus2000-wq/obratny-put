@@ -180,7 +180,7 @@ fun ObratnyPutScreen() {
     val bgColor = if (isDarkTheme) Color(0xFF121212) else Color(0xFFF7F7F7)
     val textColor = if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111111)
     val arrowColor = if (isDarkTheme) Color(0xFFFFD600) else Color(0xFFD32F2F)
-
+}
     Column(
         modifier = Modifier
             .fillMaxSize()
