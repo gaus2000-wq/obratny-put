@@ -189,26 +189,31 @@ fun ObratnyPutScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
+Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.app_name),
-                fontSize = 24.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = textColor
+                color = textColor,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
             )
             OutlinedButton(
                 onClick = {
                     isDarkTheme = !isDarkTheme
                     prefs.edit().putBoolean("dark_theme", isDarkTheme).apply()
-                }
+                },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = if (isDarkTheme) stringResource(R.string.mode_day) else stringResource(R.string.mode_night),
-                    fontSize = 18.sp,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    softWrap = false,
                     color = textColor
                 )
             }
@@ -226,7 +231,7 @@ fun ObratnyPutScreen() {
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (isReturning && hasSavedPoint && currentLocation != null) {
-                Canvas(modifier = Modifier.size(220.dp)) {
+                Canvas(modifier = Modifier.size(180.dp)) {
                     rotate(degrees = arrowAngle) {
                         val path = Path().apply {
                             moveTo(size.width / 2f, 0f)
@@ -238,43 +243,41 @@ fun ObratnyPutScreen() {
                         drawPath(path = path, color = arrowColor)
                     }
                 }
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                val isArrived = distanceMeters < 10f
                 val distanceLabel = when {
-                    distanceMeters < 10f -> stringResource(R.string.arrived_message)
+                    isArrived -> stringResource(R.string.arrived_message)
                     distanceMeters < 1000f -> stringResource(R.string.distance_meters, distanceMeters.roundToInt())
                     else -> stringResource(R.string.distance_km, distanceMeters / 1000f)
                 }
                 Text(
                     text = distanceLabel,
-                    fontSize = 48.sp,
+                    fontSize = if (isArrived) 32.sp else 44.sp,
+                    lineHeight = if (isArrived) 38.sp else 48.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = textColor,
                     textAlign = TextAlign.Center
                 )
-            } else {
-                Text(
-                    text = if (hasSavedPoint) stringResource(R.string.hint_saved) else stringResource(R.string.hint_empty),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = textColor,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 30.sp
-                )
             }
-        }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
+       Column(modifier = Modifier.fillMaxWidth()) {
             if (!isReturning) {
                 Button(
                     onClick = { if (currentLocation != null) showConfirmDialog = true },
                     enabled = currentLocation != null,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
-                    modifier = Modifier.fillMaxWidth().height(76.dp)
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp)
                 ) {
-                    Text(text = stringResource(R.string.btn_start_point), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(
+                        text = stringResource(R.string.btn_start_point),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             Button(
@@ -284,24 +287,16 @@ fun ObratnyPutScreen() {
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isReturning) Color(0xFFE65100) else Color(0xFF2E7D32)
                 ),
-                modifier = Modifier.fillMaxWidth().height(76.dp)
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp)
             ) {
                 Text(
                     text = if (isReturning) stringResource(R.string.btn_stop_navigation) else stringResource(R.string.btn_way_back),
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = Color.White,
+                    textAlign = TextAlign.Center
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.developer_credit),
-                fontSize = 13.sp,
-                color = Color.Gray,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
 
         if (showConfirmDialog) {
             AlertDialog(
