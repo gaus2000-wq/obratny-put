@@ -24,10 +24,10 @@ jobs:
         run: gradle assembleRelease
 
       - name: Rename Release APK
-        run: cp app/build/outputs/apk/release/app-release.apk ObratnyPut-v1.2.apk
+        run: cp app/build/outputs/apk/release/app-release.apk ObratnyPut-v1.3.apk
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ObratnyPut-v1.2
-          path: ObratnyPut-v1.2.apk
+          name: ObratnyPut-v1.3
+          path: ObratnyPut-v1.3.apk
