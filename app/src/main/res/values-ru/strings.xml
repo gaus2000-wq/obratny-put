@@ -16,10 +16,13 @@
     <string name="hint_saved">Точка начала пути сохранена.\nЧтобы вернуться нажмите «Обратно к началу пути».</string>
     <string name="hint_empty">Встаньте в начальной точке\nи нажмите «Начало пути».</string>
 
+    <string name="walked_away_meters">Вы отошли от исходной точки на %1$d м</string>
+    <string name="walked_away_km">Вы отошли от исходной точки на %1$.2f км</string>
+    
     <string name="btn_start_point">НАЧАЛО ПУТИ</string>
     <string name="btn_stop_navigation">ОСТАНОВИТЬ ВЕДЕНИЕ</string>
     <string name="btn_way_back">ОБРАТНО К НАЧАЛУ ПУТИ</string>
-
+    
     <string name="developer_credit">Разработчик: \"Просто Паша\"</string>
 
     <string name="dialog_title">Записать точку возврата?</string>
