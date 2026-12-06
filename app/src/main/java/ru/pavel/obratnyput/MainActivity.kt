@@ -258,6 +258,29 @@ fun ObratnyPutScreen() {
                     color = textColor,
                     textAlign = TextAlign.Center
                 )
+ } else if (hasSavedPoint && currentLocation != null) {
+                val walkedAwayText = if (distanceMeters < 1000f) {
+                    stringResource(R.string.walked_away_meters, distanceMeters.roundToInt())
+                } else {
+                    stringResource(R.string.walked_away_km, distanceMeters / 1000f)
+                }
+                Text(
+                    text = walkedAwayText,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 32.sp
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.hint_saved),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = textColor.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center,
+                    lineHeight = 24.sp
+                )
             } else {
                 Text(
                     text = if (hasSavedPoint) stringResource(R.string.hint_saved) else stringResource(R.string.hint_empty),
