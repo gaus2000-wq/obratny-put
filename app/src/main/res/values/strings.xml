@@ -16,6 +16,9 @@
     <string name="hint_saved">Starting point saved.\nTo return, press \"WAY BACK TO START\".</string>
     <string name="hint_empty">Stand at the starting point\nand press \"START POINT\".</string>
 
+    <string name="walked_away_meters">You have moved %1$d m away from the start point</string>
+    <string name="walked_away_km">You have moved %1$.2f km away from the start point</string>
+    
     <string name="btn_start_point">START POINT</string>
     <string name="btn_stop_navigation">STOP NAVIGATION</string>
     <string name="btn_way_back">WAY BACK TO START</string>
