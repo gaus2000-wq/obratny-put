@@ -1,8 +1,10 @@
 package ru.pavel.obratnyput
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -11,6 +13,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.*
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -62,6 +65,19 @@ fun ObratnyPutScreen() {
     var showConfirmDialog by remember { mutableStateOf(false) }
     var phoneAzimuth by remember { mutableFloatStateOf(0f) }
 
+    // Не даём экрану гаснуть, пока включён режим возврата по стрелке
+    DisposableEffect(isReturning) {
+        val window = (context as? Activity)?.window
+        if (isReturning) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     var hasLocationPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -90,27 +106,31 @@ fun ObratnyPutScreen() {
                 statusText = context.getString(R.string.status_locked, location.accuracy.roundToInt())
             }
             override fun onProviderDisabled(provider: String) {
-                statusText = context.getString(R.string.status_gps_disabled)
+                if (provider == LocationManager.GPS_PROVIDER) {
+                    statusText = context.getString(R.string.status_gps_disabled)
+                }
             }
             override fun onProviderEnabled(provider: String) {
-                statusText = context.getString(R.string.status_searching)
+                if (provider == LocationManager.GPS_PROVIDER) {
+                    statusText = context.getString(R.string.status_searching)
+                }
             }
         }
         if (hasLocationPermission) {
             try {
-                if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                    locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 1f, listener)
+                if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    statusText = context.getString(R.string.status_gps_disabled)
                 }
-                if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                    locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 2f, listener)
-                }
+                // Подписываемся на GPS всегда, даже если он выключен при старте — подхватится сам при включении
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 1f, listener)
             } catch (_: SecurityException) { }
         } else {
             statusText = context.getString(R.string.status_no_permission)
         }
         onDispose { locationManager.removeUpdates(listener) }
     }
-	DisposableEffect(Unit) {
+
+    DisposableEffect(Unit) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
@@ -168,15 +188,25 @@ fun ObratnyPutScreen() {
     var arrowAngle by remember { mutableFloatStateOf(0f) }
 
     if (hasSavedPoint && currentLocation != null) {
+        val loc = currentLocation!!
         val targetLoc = Location("").apply {
             latitude = savedLat!!
             longitude = savedLon!!
         }
-        distanceMeters = currentLocation!!.distanceTo(targetLoc)
-        val bearingToTarget = (currentLocation!!.bearingTo(targetLoc) + 360f) % 360f
-        arrowAngle = (bearingToTarget - phoneAzimuth + 360f) % 360f
-    }
+        distanceMeters = loc.distanceTo(targetLoc)
+        val bearingToTarget = (loc.bearingTo(targetLoc) + 360f) % 360f
 
+        // Учитываем магнитное склонение для текущих координат и даты
+        val geoField = GeomagneticField(
+            loc.latitude.toFloat(),
+            loc.longitude.toFloat(),
+            loc.altitude.toFloat(),
+            System.currentTimeMillis()
+        )
+        val trueAzimuth = (phoneAzimuth + geoField.declination + 360f) % 360f
+        arrowAngle = (bearingToTarget - trueAzimuth + 360f) % 360f
+    }
+	
     val bgColor = if (isDarkTheme) Color(0xFF121212) else Color(0xFFF7F7F7)
     val textColor = if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111111)
     val arrowColor = if (isDarkTheme) Color(0xFFFFD600) else Color(0xFFD32F2F)
