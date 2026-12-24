@@ -21,6 +21,9 @@ jobs:
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/obratnyput-release.jks
 
       - name: Build Signed Release APK
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
         run: gradle assembleRelease
 
       - name: Rename Release APK
